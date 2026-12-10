@@ -13,8 +13,9 @@ import InstallBlock from './InstallBlock.astro';
     <div class="hero__copy">
       <h1 class="hero__title">A fleet of agents for your own machine.</h1>
       <p class="hero__lead">
-        Duskfleet runs Claude Code agents (claude -p) in your local projects, on demand or on a cron
-        schedule, records every run in SQLite and shows it in a dashboard on localhost.
+        Duskfleet runs coding-agent CLIs unattended in your local projects (Claude Code, GitHub
+        Copilot CLI, Codex CLI, Cursor Agent CLI), on demand or on a cron schedule, records every run
+        in SQLite and shows it in a dashboard on localhost.
       </p>
       <InstallBlock command="npx duskfleet init" />
       <div class="hero__actions">
@@ -29,7 +30,7 @@ import InstallBlock from './InstallBlock.astro';
           data-track-target="repo">Star on GitHub</a
         >
       </div>
-      <p class="hero__req">macOS · Linux · Node 24+ · Claude Code logged in</p>
+      <p class="hero__req">macOS · Linux · Node 24+ · one agent CLI, logged in</p>
     </div>
 
     <div class="demo panel" role="group" aria-label="Dashboard preview, example data">
