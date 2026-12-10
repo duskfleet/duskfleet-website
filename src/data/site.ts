@@ -3,10 +3,10 @@ const docs = `${repo}/blob/main/docs`;
 
 export const site = {
   name: 'Duskfleet',
-  title: 'Duskfleet: A fleet of agents for your own machine · Claude Code',
+  title: 'Duskfleet: A fleet of agents for your own machine · Claude Code, Copilot, Codex, Cursor',
   // Meta, OG and Twitter description: 155 characters or fewer.
   description:
-    'Duskfleet runs Claude Code agents on your own projects, unattended and on a schedule, and records every tool call, denial and dollar. Open source, MIT.',
+    'Duskfleet runs Claude Code and other agent CLIs on your projects, unattended and on a schedule, and records every tool call and denial. Open source, MIT.',
   // Alt text of og.png (Figma OG/1200x630, 197:20): describes the image, not the page.
   ogImageAlt:
     'The duskfleet logo and the tagline "A fleet of agents for your own machine." in light text on a dark background, with github.com/duskfleet/duskfleet below.',
@@ -119,12 +119,12 @@ export const faq = [
   {
     id: 'api-key',
     q: 'Does it need an API key?',
-    a: 'No. It spawns the Claude Code CLI already logged in on your machine. Duskfleet never sees or stores credentials.',
+    a: 'No. It spawns the agent CLI already logged in on your machine, whichever one the agent uses. Duskfleet never sees or stores credentials.',
   },
   {
     id: 'run-cost',
     q: 'What does a run cost?',
-    a: 'Whatever Claude Code charges for that session, nothing more. Duskfleet records the cost per run and lets you cap a budget per agent.',
+    a: "Whatever the CLI's provider charges for that session, nothing more. Claude Code runs are recorded with their cost in dollars and stop at a dollar budget per agent; Copilot, Codex and Cursor runs are recorded with their tokens, without a price.",
   },
   {
     id: 'sandbox',
@@ -138,8 +138,8 @@ export const faq = [
   },
   {
     id: 'other-clis',
-    q: 'Does it work with Codex or other CLIs?',
-    a: 'Today it runs Claude Code only. The runner is a thin layer over the CLI, so other agents are on the roadmap once their non-interactive mode is stable.',
+    q: 'Does it work with Codex, Copilot or Cursor?',
+    a: 'Yes. It runs four agent CLIs: Claude Code, GitHub Copilot CLI, Codex CLI and Cursor Agent CLI. Each agent picks one with harness: in its file; Claude Code is the default. One installed and logged in is enough.',
   },
   {
     id: 'data',
