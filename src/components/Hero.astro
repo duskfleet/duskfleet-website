@@ -14,7 +14,7 @@ import type { Status } from '../data/site';
 const tabs = ['Runs', 'Agents', 'Schedules', 'Costs', 'Alerts'];
 
 const runs: { status: Status; title: string; agent: string; harness: string; harnessLong?: string; note?: string; cost: string }[] = [
-  { status: 'running', title: 'Fix the flaky scheduler test', agent: 'test-fixer', harness: 'Claude Code', cost: '–' },
+  { status: 'running', title: 'Fix the flaky scheduler test', agent: 'test-fixer', harness: 'Claude Code', cost: '—' },
   { status: 'review', title: 'Nightly: update dependencies', agent: 'deps-bot', harness: 'Codex CLI', note: '1 denial', cost: '$0.42' },
   { status: 'failed', title: 'Draft the release notes', agent: 'writer', harness: 'Cursor', harnessLong: ' Agent CLI', note: 'timed out', cost: '$0.21' },
 ];
