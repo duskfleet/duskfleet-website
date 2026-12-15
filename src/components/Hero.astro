@@ -1,7 +1,8 @@
 ---
 /**
  * Hero (Figma Hero/Desktop 918:311, Hero/Mobile 918:340).
- * The H1 is the primary tagline; the install block (DS-26) sits under the lead.
+ * The H1 is the primary tagline; the Works with row (DS-34) and the install block (DS-26)
+ * sit under the lead; the requirement line shows at every width.
  * The right column is the bento picture of DS-38 (visual/bento 5677:4344, mobile 5677:5125):
  * the Runs view, the run log of deps-bot and the Schedules, as one non-interactive
  * illustration (role="img", no focusable element inside).
@@ -9,6 +10,7 @@
 import { site } from '../data/site';
 import InstallBlock from './InstallBlock.astro';
 import StatusPill from './StatusPill.astro';
+import WorksWith from './WorksWith.astro';
 import type { Status } from '../data/site';
 
 const tabs = ['Runs', 'Agents', 'Schedules', 'Costs', 'Alerts'];
@@ -37,9 +39,11 @@ const schedules = [
     <div class="hero__copy">
       <h1 class="hero__title">A fleet of agents for your own machine.</h1>
       <p class="hero__lead">
-        Duskfleet runs Claude Code agents (claude -p) in your local projects, on demand or on a cron
-        schedule, records every run in SQLite and shows it in a dashboard on localhost.
+        Duskfleet runs coding-agent CLIs unattended in your local projects, on demand or on a cron
+        schedule: Claude Code, Copilot, Codex or Cursor, chosen per agent. Every run is recorded in
+        SQLite and shown in a dashboard on localhost.
       </p>
+      <WorksWith />
       <InstallBlock command="npx duskfleet init" />
       <div class="hero__actions">
         <a href="#start" class="btn btn--primary" data-track="click_install_cta" data-track-location="hero">Get started</a>
@@ -53,7 +57,7 @@ const schedules = [
           data-track-target="repo">Star on GitHub</a
         >
       </div>
-      <p class="hero__req">macOS · Linux · Node 24+ · Claude Code logged in</p>
+      <p class="hero__req">macOS · Linux · Node 24+ · one of these CLIs, logged in</p>
     </div>
 
     <div class="bento" role="img" aria-label="Duskfleet dashboard: runs, a run log and schedules">
@@ -466,6 +470,10 @@ const schedules = [
 
     .hero__lead {
       font-size: 16px;
+    }
+
+    .hero__req {
+      font-size: 12px;
     }
 
     /* Hero/Mobile: the three cells stacked full width, a simplified Runs view. */

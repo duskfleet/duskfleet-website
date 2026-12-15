@@ -8,8 +8,8 @@
       <div class="intro__row">
         <h2 class="h2">Describe the agent. Point it at a project. Read the log.</h2>
         <p class="lead">
-          You write what should happen in two Markdown and YAML files. Duskfleet runs it and writes
-          down what happened.
+          You write what should happen in one Markdown file with YAML frontmatter, and pick the
+          agent CLI that does the work. Duskfleet runs it and writes down what happened.
         </p>
       </div>
     </div>
@@ -19,28 +19,33 @@
         <span class="step__n">01</span>
         <h3 class="step__title">Write an agent.</h3>
         <p class="step__text">
-          A Markdown file with YAML frontmatter: model, permission mode, allowed tools, budget. Or
-          link an agent your project already defines.
+          A Markdown file with YAML frontmatter: which agent CLI runs it, model, allowed tools,
+          budget. Or link an agent your project already defines (Claude Code, Copilot).
         </p>
         <pre class="code"><code class="code__scroll" tabindex="0" role="region" aria-label="Agent file example">---
 id: test-fixer
+<span class="amber">harness: claude  # or copilot, codex, cursor</span>
 model: sonnet
-permission_mode: acceptEdits
 allowed_tools: [Bash(npm test:*)]
 max_budget_usd: 1
 ---
 Fix failing tests. Never skip one.</code></pre>
+        <p class="step__note">
+          One line, harness:, picks the CLI. The fields below are Claude Code's: Copilot
+          and Cursor take their own tool rules, Codex a sandbox mode, and only Claude Code stops at a
+          dollar budget. A field the CLI cannot honour is refused, never guessed.
+        </p>
       </li>
 
       <li class="step panel">
         <span class="step__n">02</span>
-        <h3 class="step__title">Launch from Claude Code, or on a cron.</h3>
+        <h3 class="step__title">Launch from your chat, or on a cron.</h3>
         <p class="step__text">
-          After <code>init</code>, ask Claude Code over MCP to create the agent, run it or set a
-          5-field cron. A tick that finds the agent busy is deferred: one pending fire, retried until
-          the agent is free or the next occurrence comes.
+          After <code>init</code>, ask your MCP host (Claude Code, Claude Desktop) to create the
+          agent, run it or set a 5-field cron. A tick that finds the agent busy is deferred: one
+          pending fire, retried until the agent is free or the next occurrence comes.
         </p>
-        <pre class="code"><code class="code__scroll" tabindex="0" role="region" aria-label="Launch from Claude Code example"><span class="dim">#</span> in Claude Code, after npx duskfleet init:
+        <pre class="code"><code class="code__scroll" tabindex="0" role="region" aria-label="Launch from your chat example"><span class="dim">#</span> in your MCP host, after init:
 <span class="mid">"run test-fixer on app"</span>
 <span class="mid">"schedule test-fixer on app every night at 2"</span></code></pre>
       </li>
@@ -49,8 +54,9 @@ Fix failing tests. Never skip one.</code></pre>
         <span class="step__n">03</span>
         <h3 class="step__title">Read what happened.</h3>
         <p class="step__text">
-          Every event lands in SQLite and a JSONL log. The dashboard shows the timeline, the result,
-          the cost, and resumes the session with one command.
+          Every event lands in SQLite and a JSONL log, whichever CLI ran it. The dashboard shows the
+          timeline, the result, the cost when the CLI reports one, and resumes the session with one
+          command.
         </p>
         <div class="code log">
           <div class="code__scroll log__rows" tabindex="0" role="region" aria-label="Run log example">
@@ -118,6 +124,19 @@ Fix failing tests. Never skip one.</code></pre>
 
   .step .code {
     margin-top: 14px;
+  }
+
+  /* theme/accent/amber: the harness: line of the agent sample. */
+  .code .amber {
+    color: var(--sunset-amber);
+  }
+
+  /* The note under the sample: small, in the text token, so it reads as the sample's caption. */
+  .step__note {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
   }
 
   .log {

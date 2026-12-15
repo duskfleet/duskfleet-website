@@ -3,10 +3,10 @@ const docs = `${repo}/blob/main/docs`;
 
 export const site = {
   name: 'Duskfleet',
-  title: 'Duskfleet: A fleet of agents for your own machine · Claude Code',
+  title: 'Duskfleet: A fleet of agents for your own machine · Claude Code, Copilot, Codex, Cursor',
   // Meta, OG and Twitter description: 155 characters or fewer.
   description:
-    'Duskfleet runs Claude Code agents on your own projects, unattended and on a schedule, and records every tool call, denial and dollar. Open source, MIT.',
+    'Duskfleet runs Claude Code, Copilot, Codex and Cursor agents on your own projects, unattended or on a schedule, and records every tool call. MIT.',
   // Alt text of og.png (Figma OG/1200x630, 197:20): describes the image, not the page.
   ogImageAlt:
     'The duskfleet logo and the tagline "A fleet of agents for your own machine." in light text on a dark background, with github.com/duskfleet/duskfleet below.',
@@ -114,17 +114,46 @@ export const stats = [
   { value: 'MIT', label: 'license, public repo' },
 ];
 
+/*
+ * Agent CLIs (harnesses) a run can execute, in the order of the Works with row (Figma
+ * Site/HarnessChip 4514:3076). `available` shows the name alone; `next release` and `soon`
+ * add the state word and a dashed outline, so a planned CLI is one value changed here.
+ */
+export type HarnessState = 'available' | 'next release' | 'soon';
+
+export const harnesses: { name: string; state: HarnessState }[] = [
+  { name: 'Claude Code', state: 'available' },
+  { name: 'GitHub Copilot CLI', state: 'available' },
+  { name: 'Codex CLI', state: 'available' },
+  { name: 'Cursor Agent CLI', state: 'available' },
+];
+
 // `id` is the faq_open event's `question` parameter: short, fixed, never the question text.
 export const faq = [
   {
     id: 'api-key',
     q: 'Does it need an API key?',
-    a: 'No. It spawns the Claude Code CLI already logged in on your machine. Duskfleet never sees or stores credentials.',
+    a: 'No. It spawns the agent CLI already logged in on your machine: Claude Code with your Claude login, Copilot CLI with your GitHub login, Codex CLI with your Codex login, Cursor Agent CLI with your Cursor login. Duskfleet stores no credentials.',
   },
   {
     id: 'run-cost',
     q: 'What does a run cost?',
-    a: 'Whatever Claude Code charges for that session, nothing more. Duskfleet records the cost per run and lets you cap a budget per agent.',
+    a: "Whatever the CLI's provider charges for that session, nothing more. Claude Code reports each run's cost in dollars, which Duskfleet records and caps per agent. Copilot, Codex and Cursor report tokens only: their runs are recorded without a price and count against a monthly budget at their cap.",
+  },
+  {
+    id: 'other-clis',
+    q: 'Does it work with Codex or other agent CLIs?',
+    a: 'Yes, with four, chosen per agent: Claude Code (the default), GitHub Copilot CLI, Codex CLI and Cursor Agent CLI. One line in the agent file, harness:, picks the CLI, and every one gets the same guards, budgets, schedules and review.',
+  },
+  {
+    id: 'harness-diff',
+    q: 'What differs from one CLI to another?',
+    a: 'Three things. Tool rules: Claude Code, Copilot and Cursor each take their own rule syntax, Codex has a sandbox mode instead, and a field the CLI cannot honour is refused, never guessed. Cost: only Claude Code reports dollars and stops at a dollar budget; the other three are recorded with tokens and no price, and count against a budget at their cap. Linked agents: only Claude Code and Copilot can run an agent your project already defines.',
+  },
+  {
+    id: 'host-vs-harness',
+    q: 'Is the chat I talk to the same as the agent CLI?',
+    a: 'No. Your chat (Claude Code, Claude Desktop, Cowork) talks to Duskfleet over MCP: it creates agents, starts runs and reads the results. The agent CLI is what each run executes. One chat can drive agents on different CLIs.',
   },
   {
     id: 'sandbox',
@@ -135,11 +164,6 @@ export const faq = [
     id: 'overlap',
     q: 'What happens if two schedules fire on the same project?',
     a: 'One run per project and one per agent at a time. The second tick is deferred, not queued: one pending fire, retried until the project is free or its next occurrence comes.',
-  },
-  {
-    id: 'other-clis',
-    q: 'Does it work with Codex or other CLIs?',
-    a: 'Today it runs Claude Code only. The runner is a thin layer over the CLI, so other agents are on the roadmap once their non-interactive mode is stable.',
   },
   {
     id: 'data',
