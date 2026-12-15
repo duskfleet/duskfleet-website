@@ -5,11 +5,13 @@
   <div class="container">
     <div class="intro">
       <p class="eyebrow">How it works</p>
-      <h2 class="h2">Describe the agent. Point it at a project. Read the log.</h2>
-      <p class="lead">
-        You write what should happen in one Markdown file with YAML frontmatter, and pick the agent
-        CLI that does the work. Duskfleet runs it and writes down what happened.
-      </p>
+      <div class="intro__row">
+        <h2 class="h2">Describe the agent. Point it at a project. Read the log.</h2>
+        <p class="lead">
+          You write what should happen in one Markdown file with YAML frontmatter, and pick the
+          agent CLI that does the work. Duskfleet runs it and writes down what happened.
+        </p>
+      </div>
     </div>
 
     <ol class="steps">
@@ -71,8 +73,17 @@ Fix failing tests. Never skip one.</code></pre>
 </section>
 
 <style>
-  .intro {
-    max-width: 640px;
+  /* DS-38: heading (560 px) on the left, lead (480 px) on the right, bottoms aligned. */
+  .intro__row {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 480px);
+    justify-content: space-between;
+    align-items: end;
+    column-gap: 80px;
+  }
+
+  .intro__row .lead {
+    margin-top: 0;
   }
 
   .steps {
@@ -160,6 +171,16 @@ Fix failing tests. Never skip one.</code></pre>
   }
 
   @media (max-width: 1024px) {
+    /* Stacked as before: heading, then lead. */
+    .intro__row {
+      display: block;
+      max-width: 640px;
+    }
+
+    .intro__row .lead {
+      margin-top: var(--space-4);
+    }
+
     .steps {
       grid-template-columns: minmax(0, 1fr);
       max-width: 560px;
