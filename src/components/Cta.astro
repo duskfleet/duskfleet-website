@@ -1,6 +1,7 @@
 ---
 import markLarge from '../assets/icons/mark-large.svg?raw';
 import { site } from '../data/site';
+import WorksWith from './WorksWith.astro';
 ---
 
 <section id="start" class="section cta" data-track-section="cta">
@@ -12,13 +13,18 @@ import { site } from '../data/site';
       at 1280 px and at 390 px without a sideways scroll (the scroller stays as a fallback for
       narrower screens, focusable so it works from the keyboard). The `$` prompts are not
       selectable, so a copied selection is the two commands alone. Agents, runs and schedules
-      are then managed from Claude Code through the MCP server, not from the CLI.
+      are then managed from the chat (the MCP host) through the MCP server, not from the CLI.
     -->
     <pre class="code cta__code"><code class="code__scroll" tabindex="0" role="region" aria-label="Quick start commands"><span class="dim cta__nocopy">$ </span>npx duskfleet init
 <span class="dim cta__nocopy">$ </span>npx duskfleet dashboard</code></pre>
+    <div class="cta__req">
+      <p>Needs Node 24+ and one of these CLIs, logged in:</p>
+      <WorksWith label={false} center />
+    </div>
     <p class="cta__next">
-      Then stay in Claude Code: <code>init</code> registers the MCP server, so you ask Claude Code
-      to create agents, start runs and set up schedules, and the dashboard shows them.
+      Then stay in your chat: <code>init</code> registers the MCP server, so you ask Claude Code
+      to create agents, start runs and set up schedules, and the dashboard shows them. The CLI each
+      agent runs on is set in its file.
     </p>
     <p class="cta__source">
       Contributors can also
@@ -90,11 +96,24 @@ import { site } from '../data/site';
     user-select: none;
   }
 
+  /* Requirement line and the Works with chips (Figma 4516:3210), under the commands. */
+  .cta__req {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 640px;
+    margin-top: var(--space-6);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
   /* The step after the two commands: body text in the text token, capped to the code block
      width so it reads as its caption. */
   .cta__next {
     max-width: 640px;
-    margin-top: var(--space-4);
+    margin-top: var(--space-6);
     font-size: 16px;
     line-height: 1.5;
     color: var(--text);
