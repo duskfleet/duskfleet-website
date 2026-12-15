@@ -1,0 +1,116 @@
+---
+/**
+ * Works with row (Figma Site/HarnessChip 4514:3076, hero works-with 4514:3128, CTA
+ * requirement 4516:3210). One chip per agent CLI from `harnesses` in site.ts.
+ * `available` shows the name alone; `next release` / `soon` add a dashed outline, a ring dot
+ * and the state word, so the state never depends on colour. The chips are plain text: not
+ * links, not focusable, no vendor logos.
+ */
+import { harnesses } from '../data/site';
+
+interface Props {
+  /** Show the visible "Works with" label (hero). Without it the list keeps it as aria-label. */
+  label?: boolean;
+  /** Centre the chips (CTA). */
+  center?: boolean;
+}
+
+const { label = true, center = false } = Astro.props;
+---
+
+<div class:list={['works', { 'works--center': center }]}>
+  {label && <p class="works__label" id="works-with-label">Works with</p>}
+  <ul
+    class="works__chips"
+    aria-labelledby={label ? 'works-with-label' : undefined}
+    aria-label={label ? undefined : 'Works with'}
+  >
+    {
+      harnesses.map(({ name, state }) => (
+        <li class:list={['chip', { 'chip--planned': state !== 'available' }]}>
+          <span class="chip__dot" aria-hidden="true" />
+          <span class="chip__name">{name}</span>
+          {state !== 'available' && <span class="chip__state">{state}</span>}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .works {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .works--center {
+    align-items: center;
+  }
+
+  /* typography/label */
+  .works__label {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .works__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    max-width: 576px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .works--center .works__chips {
+    justify-content: center;
+    max-width: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px 14px 6px var(--space-3);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .chip__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  /* next release / soon: dashed faint outline, ring dot, muted name and state word. */
+  .chip--planned {
+    background: transparent;
+    border: 1px dashed var(--faint);
+    color: var(--muted);
+  }
+
+  .chip--planned .chip__dot {
+    background: transparent;
+    border: 1.5px solid var(--muted);
+  }
+
+  .chip__state {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+  }
+</style>
