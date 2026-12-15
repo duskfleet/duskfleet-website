@@ -439,8 +439,9 @@ const schedules = [
     white-space: nowrap;
   }
 
-  /* Below the width that holds the 576 px copy column next to the bento, the hero stacks. */
-  @media (max-width: 1199px) {
+  /* Below 1280 px the content column is narrower than 576 + 64 + 480 px: the hero stacks, so
+     the bento always has its full 480 px when the two columns show. */
+  @media (max-width: 1279px) {
     .hero__inner {
       grid-template-columns: minmax(0, 1fr);
       gap: 40px;
@@ -544,7 +545,8 @@ const schedules = [
     }
 
     .sched__item {
-      grid-template-columns: 8px 84px 90px auto;
+      /* Flexible agent column: the row shrinks at 320 to 360 px instead of clipping. */
+      grid-template-columns: 8px minmax(0, 1fr) auto auto;
       grid-template-areas: 'dot agent cron next';
     }
   }
