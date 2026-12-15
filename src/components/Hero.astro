@@ -1,11 +1,35 @@
 ---
 /**
  * Hero (Figma Hero/Desktop 918:311, Hero/Mobile 918:340).
- * The H1 is the primary tagline; the install block (DS-26) sits under the lead;
- * the demo card always carries its "example data" pill.
+ * The H1 is the primary tagline; the install block (DS-26) sits under the lead.
+ * The right column is the bento picture of DS-38 (visual/bento 5677:4344, mobile 5677:5125):
+ * the Runs view, the run log of deps-bot and the Schedules, as one non-interactive
+ * illustration (role="img", no focusable element inside).
  */
 import { site } from '../data/site';
 import InstallBlock from './InstallBlock.astro';
+import StatusPill from './StatusPill.astro';
+import type { Status } from '../data/site';
+
+const tabs = ['Runs', 'Agents', 'Schedules', 'Costs', 'Alerts'];
+
+const runs: { status: Status; title: string; agent: string; harness: string; harnessLong?: string; note?: string; cost: string }[] = [
+  { status: 'running', title: 'Fix the flaky scheduler test', agent: 'test-fixer', harness: 'Claude Code', cost: '–' },
+  { status: 'review', title: 'Nightly: update dependencies', agent: 'deps-bot', harness: 'Codex CLI', note: '1 denial', cost: '$0.42' },
+  { status: 'failed', title: 'Draft the release notes', agent: 'writer', harness: 'Cursor', harnessLong: ' Agent CLI', note: 'timed out', cost: '$0.21' },
+];
+
+const log: { time: string; text: string; tone?: 'amber' | 'ok' }[] = [
+  { time: '01:30', text: 'Bash npm outdated' },
+  { time: '01:31', text: 'Edit package.json' },
+  { time: '01:33', text: 'git push · denied', tone: 'amber' },
+  { time: '01:34', text: '$0.42 · 9 turns', tone: 'ok' },
+];
+
+const schedules = [
+  { agent: 'test-fixer', cron: '0 2 * * *', next: 'next 02:00' },
+  { agent: 'deps-bot', cron: '30 1 * * *', next: 'next 01:30' },
+];
 ---
 
 <section id="top" class="hero" data-track-section="hero">
@@ -32,25 +56,84 @@ import InstallBlock from './InstallBlock.astro';
       <p class="hero__req">macOS · Linux · Node 24+ · Claude Code logged in</p>
     </div>
 
-    <div class="demo panel" role="group" aria-label="Dashboard preview, example data">
-      <div class="demo__head">
-        <p class="demo__title">Dashboard · today</p>
-        <p class="demo__pill">example data</p>
+    <div class="bento" role="img" aria-label="Duskfleet dashboard: runs, a run log and schedules">
+      <div class="cell cell--runs">
+        <div class="tabs">
+          {
+            tabs.map((tab, i) => (
+              <span class:list={['tab', { 'tab--active': i === 0, 'tab--extra': i > 0 }]}>{tab}</span>
+            ))
+          }
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__label">Running</span>
+            <span class="stat__value stat__value--running">2</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label"><span class="long">Needs </span>review</span>
+            <span class="stat__value stat__value--review">1</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label"><span class="long">Spent </span>today</span>
+            <span class="stat__value">$1.84</span>
+          </div>
+        </div>
+        <div class="run run--head">
+          <span>Status</span>
+          <span>Task</span>
+          <span>Cost</span>
+        </div>
+        {
+          runs.map((run) => (
+            <div class="run">
+              <span class="run__status">
+                <StatusPill status={run.status} />
+              </span>
+              <span class="run__task">
+                <span class="run__title">{run.title}</span>
+                <span class="run__sub">{`${run.agent} · ${run.harness}`}{run.harnessLong && <span class="long">{run.harnessLong}</span>}{run.note && ` · ${run.note}`}</span>
+              </span>
+              <span class="run__cost">{run.cost}</span>
+            </div>
+          ))
+        }
       </div>
-      <dl class="demo__stats">
-        <div class="demo__stat">
-          <dt class="demo__label">Running</dt>
-          <dd class="demo__value demo__value--running">2</dd>
+
+      <div class="cell cell--log">
+        <div class="cell__head">
+          <span class="cell__title">deps-bot</span>
+          <StatusPill status="review" />
         </div>
-        <div class="demo__stat">
-          <dt class="demo__label">Needs review</dt>
-          <dd class="demo__value demo__value--review">1</dd>
+        <div class="log">
+          {
+            log.map((line) => (
+              <span class="log__line">
+                <span class="log__time">{line.time}</span>
+                <span class:list={['log__text', line.tone && `log__text--${line.tone}`]}>{line.text}</span>
+              </span>
+            ))
+          }
         </div>
-        <div class="demo__stat">
-          <dt class="demo__label">Spent today</dt>
-          <dd class="demo__value">$1.84</dd>
+      </div>
+
+      <div class="cell cell--schedules">
+        <div class="cell__head">
+          <span class="cell__title">Schedules</span>
         </div>
-      </dl>
+        <div class="sched">
+          {
+            schedules.map((s) => (
+              <span class="sched__item">
+                <span class="sched__dot" />
+                <span class="sched__agent">{s.agent}</span>
+                <span class="sched__cron">{s.cron}</span>
+                <span class="sched__next">{s.next}</span>
+              </span>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -60,10 +143,13 @@ import InstallBlock from './InstallBlock.astro';
     padding-block: 68px 96px;
   }
 
+  /* Copy column fixed at 576 px (DS-38: it must not shrink), bento 480 px on the right edge
+     of the 1120 px content column, both top-aligned. */
   .hero__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
-    align-items: center;
+    grid-template-columns: 576px minmax(0, 480px);
+    justify-content: space-between;
+    align-items: start;
     gap: 64px;
   }
 
@@ -104,83 +190,259 @@ import InstallBlock from './InstallBlock.astro';
     color: var(--muted);
   }
 
-  /* Demo card (example data) */
-  .demo {
-    overflow: hidden;
+  /*
+   * Bento (DS-38 D1). Cell radius 14 is unbound Figma geometry (no variable in the file),
+   * the same value as the install block.
+   */
+  .bento {
+    --cell-radius: 14px;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    line-height: normal;
   }
 
-  .demo__head {
+  .cell {
+    min-width: 0;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--cell-radius);
+  }
+
+  .cell--runs {
+    grid-column: 1 / -1;
+  }
+
+  /* Status pills: the status token at 16 %; the failed label is cream (coral fails contrast). */
+  .bento :global(.pill) {
+    background: color-mix(in srgb, var(--pill) 16%, transparent);
+  }
+
+  .bento :global(.pill--failed) {
+    color: var(--text);
+  }
+
+  /* Runs view */
+  .tabs {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: 14px var(--space-5);
+    gap: 6px;
+    padding: var(--space-2) 18px;
     border-bottom: 1px solid var(--border);
   }
 
-  .demo__title {
+  .tab {
+    padding: 5px var(--space-3);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tab--active {
+    background: var(--panel-2);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .stat__label,
+  .run--head {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .stat__value--running {
+    color: var(--run);
+  }
+
+  .stat__value--review {
+    color: var(--sunset-amber);
+  }
+
+  .run {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .run:last-child {
+    border-bottom: 0;
+  }
+
+  .run--head {
+    font-size: 11px;
+  }
+
+  .run__status {
+    display: flex;
+  }
+
+  .run__task {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .run__title,
+  .run__sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .run__title {
     font-size: 14px;
     font-weight: 500;
     color: var(--text);
   }
 
-  /* typography/label */
-  .demo__pill,
-  .demo__label {
+  .run__sub {
     font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .run__cost {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* Run log and Schedules */
+  .cell__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cell__title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .log {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .log__line {
+    display: flex;
+    gap: 10px;
+  }
+
+  .log__time {
+    color: var(--muted);
+  }
+
+  .log__text {
+    color: var(--text);
+  }
+
+  .log__text--amber {
+    color: var(--sunset-amber);
+  }
+
+  .log__text--ok {
+    color: var(--ok);
+  }
+
+  .sched {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: var(--space-3) var(--space-4) 14px;
+  }
+
+  /* Name and next fire on one line, the cron in amber under the name. */
+  .sched__item {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'dot agent next'
+      '. cron cron';
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
+  }
+
+  .sched__dot {
+    grid-area: dot;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  .sched__agent {
+    grid-area: agent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .sched__cron {
+    grid-area: cron;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--sunset-amber);
+    white-space: nowrap;
+  }
+
+  .sched__next {
+    grid-area: next;
+    font-size: 12px;
     color: var(--muted);
     white-space: nowrap;
   }
 
-  .demo__pill {
-    padding: 3px 10px;
-    border: 1px solid var(--muted);
-    border-radius: 999px;
-  }
-
-  .demo__stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-    margin: 0;
-    padding: 18px var(--space-5) var(--space-5);
-  }
-
-  .demo__stat {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  /* typography/stat */
-  .demo__value {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-
-  .demo__value--running {
-    color: var(--run);
-  }
-
-  .demo__value--review {
-    color: var(--sunset-amber);
-  }
-
-  @media (max-width: 1024px) {
+  /* Below the width that holds the 576 px copy column next to the bento, the hero stacks. */
+  @media (max-width: 1199px) {
     .hero__inner {
       grid-template-columns: minmax(0, 1fr);
       gap: 40px;
     }
 
-    .demo {
+    .bento {
       max-width: 480px;
     }
   }
@@ -206,9 +468,76 @@ import InstallBlock from './InstallBlock.astro';
       font-size: 16px;
     }
 
-    .demo__stats {
+    /* Hero/Mobile: the three cells stacked full width, a simplified Runs view. */
+    .bento {
       grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+      max-width: none;
+    }
+
+    .long,
+    .tab--extra,
+    .run--head {
+      display: none;
+    }
+
+    .tabs {
+      padding: 10px 14px;
+    }
+
+    .stats {
+      padding: var(--space-3) 14px;
+    }
+
+    .stat {
+      gap: 2px;
+    }
+
+    .stat__label {
+      font-size: 11px;
+    }
+
+    .stat__value {
+      font-size: 22px;
+    }
+
+    .run {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'status cost'
+        'task task';
+      gap: 6px;
+      padding: var(--space-3) 14px;
+    }
+
+    .run__status {
+      grid-area: status;
+    }
+
+    .run__cost {
+      grid-area: cost;
+    }
+
+    .run__task {
+      grid-area: task;
+      gap: 6px;
+    }
+
+    .log {
+      padding-bottom: 14px;
+    }
+
+    .log__line {
+      gap: var(--space-3);
+    }
+
+    .sched {
+      gap: 10px;
+      padding: 10px var(--space-4) var(--space-3);
+    }
+
+    .sched__item {
+      grid-template-columns: 8px 84px 90px auto;
+      grid-template-areas: 'dot agent cron next';
     }
   }
 </style>
